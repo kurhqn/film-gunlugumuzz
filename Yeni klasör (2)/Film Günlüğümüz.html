@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>♡Film Günlüğümüz♡</title>
+  <style>
+    body {
+      background-color: #ff80bf;
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 10px;
+      color: #880e4f;
+      box-shadow: 0 0 10px #ccc;
+    }
+
+    input, textarea, button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #d81b60;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #880e4f;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #ffe4ec;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-left: 5px solid #d81b60;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    li button {
+      width: auto;
+      padding: 5px 10px;
+      background-color: #d81b60;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    li button:hover {
+      background-color: #880e4f;
+    }
+
+    #content {
+      display: none;
+    }
+
+    #hata {
+      color: red;
+    }
+
+    /* --- Fotoğraf yan galerileri --- */
+    .photo-container {
+      position: fixed;
+      top: 0;
+      width: 120px;
+      height: 100%;
+      overflow-y: auto;
+      padding: 10px;
+      background-color: #ffe4ec;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+      z-index: 1;
+    }
+
+    .photo-container.left {
+      left: 0;
+    }
+
+    .photo-container.right {
+      right: 0;
+    }
+
+    .photo-container img {
+      width: 100%;
+      margin-bottom: 10px;
+      border-radius: 10px;
+    }
+
+    /* Ortadaki içerik, yan fotoların üstüne binmesin */
+    #content {
+      margin-left: 150px;
+      margin-right: 150px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sol Fotoğraf Galerisi -->
+  <div class="photo-container left">
+    <img src="foto1.jpg" alt="Foto 1">
+    <img src="foto2.jpg" alt="Foto 2">
+    <img src="foto3.jpg" alt="Foto 3">
+    <img src="foto4.jpg" alt="Foto 4">
+    <img src="foto5.jpg" alt="Foto 5">
+    <img src="foto6.jpg" alt="Foto 6">
+    <img src="foto7.jpg" alt="Foto 7">
+  </div>
+
+  <!-- Sağ Fotoğraf Galerisi -->
+  <div class="photo-container right">
+    <img src="foto8.jpg" alt="Foto 8">
+    <img src="foto9.jpg" alt="Foto 9">
+    <img src="foto10.jpg" alt="Foto 10">
+    <img src="foto11.jpg" alt="Foto 11">
+    <img src="foto12.jpg" alt="Foto 12">
+    <img src="foto13.jpg" alt="Foto 13">
+    <img src="foto14.jpg" alt="Foto 14">
+  </div>
+
+  <!-- Şifre Formu -->
+  <div id="login">
+    <h2>Siteye Giriş</h2>
+    <input type="password" id="password" placeholder="Şifreyi Girin">
+    <button onclick="kontrolEt()">Giriş Yap</button>
+    <p id="hata"></p>
+  </div>
+
+  <!-- Site İçeriği -->
+  <div id="content">
+    <h1>♡Film Günlüğümüz♡</h1>
+
+    <!-- İzlenen Filmler Formu -->
+    <form id="filmForm">
+      <input type="text" id="filmAdi" placeholder="Film Adı" required>
+      <input type="date" id="tarih1" required>
+      <textarea id="yorum1" placeholder="Aşkımın Yorumu"></textarea>
+      <textarea id="yorum2" placeholder="Benim Yorumum"></textarea>
+      <button type="submit">Filmi Ekle</button>
+    </form>
+
+    <h2>İzlenen Filmler</h2>
+    <ul id="filmListesi"></ul>
+
+    <!-- İzlenecek Filmler Formu -->
+    <h1>İzlenecek Filmler</h1>
+    <form id="filmForm2">
+      <input type="text" id="film2Adi" placeholder="Film Adı" required>
+      <input type="date" id="tarih2" required>
+      <button type="submit">Filmi Ekle</button>
+    </form>
+    <h2>İzlenecek Filmler</h2>
+    <ul id="filmListesi2"></ul>
+  </div>
+
+  <script>
+    // ----- Şifre Kontrol -----
+    function kontrolEt() {
+      const sifre = document.getElementById('password').value;
+      if (sifre === '150624') {
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+      } else {
+        document.getElementById('hata').textContent = "Şifre yanlış! Tekrar deneyin.";
+      }
+    }
+
+    document.getElementById('password').addEventListener("keypress", function(e){
+      if(e.key === "Enter") kontrolEt();
+    });
+
+    // ----- İzlenen Filmler -----
+    const form = document.getElementById('filmForm');
+    const filmListesi = document.getElementById('filmListesi');
+    const filmler = JSON.parse(localStorage.getItem('filmler')) || [];
+
+    function listele1() {
+      filmListesi.innerHTML = "";
+      filmler.forEach((film, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <div>
+            <strong>${film.ad}</strong> (${film.tarih})<br>
+            ${film.yorum1}<br>${film.yorum2}
+          </div>
+          <button onclick="sil1(${index})">Sil</button>
+        `;
+        filmListesi.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const yeniFilm = {
+        ad: document.getElementById('filmAdi').value,
+        tarih: document.getElementById('tarih1').value,
+        yorum1: document.getElementById('yorum1').value,
+        yorum2: document.getElementById('yorum2').value
+      };
+      filmler.push(yeniFilm);
+      localStorage.setItem('filmler', JSON.stringify(filmler));
+      listele1();
+      form.reset();
+    });
+
+    function sil1(index) {
+      filmler.splice(index, 1);
+      localStorage.setItem('filmler', JSON.stringify(filmler));
+      listele1();
+    }
+
+    listele1();
+
+    // ----- İzlenecek Filmler -----
+    const form2 = document.getElementById('filmForm2');
+    const filmListesi2 = document.getElementById('filmListesi2');
+    const filmler2 = JSON.parse(localStorage.getItem('filmler2')) || [];
+
+    function listele2() {
+      filmListesi2.innerHTML = "";
+      filmler2.forEach((film2, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <div>
+            <strong>${film2.ad}</strong> (${film2.tarih})
+          </div>
+          <button onclick="sil2(${index})">Sil</button>
+        `;
+        filmListesi2.appendChild(li);
+      });
+    }
+
+    form2.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const yeniFilm2 = {
+        ad: document.getElementById('film2Adi').value,
+        tarih: document.getElementById('tarih2').value
+      };
+      filmler2.push(yeniFilm2);
+      localStorage.setItem('filmler2', JSON.stringify(filmler2));
+      listele2();
+      form2.reset();
+    });
+
+    function sil2(index) {
+      filmler2.splice(index, 1);
+      localStorage.setItem('filmler2', JSON.stringify(filmler2));
+      listele2();
+    }
+
+    listele2();
+  </script>
+
+</body>
+</html>
